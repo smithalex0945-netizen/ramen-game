@@ -366,8 +366,9 @@ function checkOffline(){
   }
 }
 
-document.getElementById('resetBtn').onclick=()=>{
-  if(confirm('Reset your restaurant?')){
+let __resetArm=0;document.getElementById('resetBtn').onclick=(e)=>{const now=Date.now();
+  if(now-__resetArm>3000){__resetArm=now;e.target.textContent='Tap again to reset';setTimeout(()=>{e.target.textContent='Reset';},3000);return;}
+  __resetArm=0;e.target.textContent='Reset';{
     S=fresh();customers.length=0;riders.length=0;particles.length=0;floaters.length=0;projectiles.length=0;rings.length=0;
     ready=0;registerCash=0;combo=0;comboTimer=0;rushTimer=0;rushCooldown=85;vipCooldown=60+Math.random()*15;
     player.x=S.px;player.y=S.py;player.carry=0;initTables();save();
@@ -413,7 +414,7 @@ function bumpCombo(){
   combo++;comboTimer=COMBO_WINDOW;
   if(combo>(S.bestCombo||0))S.bestCombo=combo;
   const el=document.getElementById('comboPill');
-  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+  el.classList.remove('pulse');requestAnimationFrame(()=>el.classList.add('pulse'));
 }
 function breakCombo(reason){
   if(combo>=3)floater(player.x,player.y-125,reason||'STREAK LOST',PAL.terra);
@@ -472,8 +473,8 @@ let hintHidden=false;function hideHint(){if(!hintHidden){hintHidden=true;const h
 const joy={active:false,ox:0,oy:0,dx:0,dy:0,id:null};
 function toGame(e){const r=canvas.getBoundingClientRect();
   return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
-canvas.addEventListener('pointerdown',e=>{hideHint();try{if(audio&&audio.state==='suspended')audio.resume();}catch(err){}const p=toGame(e);joy.active=true;joy.id=e.pointerId;
-  joy.ox=p.x;joy.oy=p.y;joy.dx=0;joy.dy=0;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{try{if(audio&&audio.state==='suspended')audio.resume();}catch(_e){}hideHint();try{if(audio&&audio.state==='suspended')audio.resume();}catch(err){}const p=toGame(e);joy.active=true;joy.id=e.pointerId;
+  joy.ox=p.x;joy.oy=p.y;joy.dx=0;joy.dy=0;try{canvas.setPointerCapture(e.pointerId);}catch(_e){}});
 canvas.addEventListener('pointermove',e=>{if(!joy.active||e.pointerId!==joy.id)return;const p=toGame(e);
   let dx=p.x-joy.ox,dy=p.y-joy.oy;const m=Math.hypot(dx,dy);
   if(m>64){dx=dx/m*64;dy=dy/m*64;}joy.dx=dx/64;joy.dy=dy/64;});
@@ -866,7 +867,7 @@ function update(dt){
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.life-=dt*0.88;f.y-=dt*(f.big?48:40);
     if(f.life<=0)floaters.splice(i,1);}
   updateHUD(pad);
-  if(document.getElementById('lbPanel').style.display==='flex')renderLeaderboard();
+  if(document.getElementById('lbPanel').style.display==='flex'&&(!window.__lbT||performance.now()-window.__lbT>1000)){window.__lbT=performance.now();renderLeaderboard();}
 }
 
 function completePad(pad){
@@ -946,7 +947,7 @@ function updateHUD(pad){
 }
 
 // ---- vector drawing primitives (locked #3B2314 3-4px outlines) ----
-function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);}else{r=Math.min(r,w/2,h/2);ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}}
 function strokeRR(x,y,w,h,r,fill,lw=3.5){
   rr(x,y,w,h,r);
   if(fill){ctx.fillStyle=fill;ctx.fill();}

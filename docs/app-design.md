@@ -40,3 +40,4 @@ Median session, % reaching dining expansion/location 2, D1/D7 return, rewarded-a
 
 ## Telemetry (before any UA spend)
 FTUE funnel, economy/friction events, monetization events per placement. See research note in chat 22 Dec 2026.
+Prototype status (22 Dec 2026): app/index.html has mock rewarded placements (top-off cash bag at 15-30% shortfall, combo revive at 10+, instant rush; all MOCK 3s, opt-in, cooldowns persisted in save) plus an in-memory telemetry stub (window.__ramenEvents, console.debug, no network) covering the FTUE funnel, upgrade/rush/combo/offline/quest/special-order and per-placement rv events. Real SDK/mediation/attribution still to wire at Capacitor stage.

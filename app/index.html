@@ -141,6 +141,37 @@
     box-shadow:0 3px 0 var(--ink);padding:12px 20px;font-size:15px;font-weight:900;cursor:pointer}
   #welcomeAd{background:var(--gold);color:var(--ink)}
   #welcomeClaim{background:var(--terra);color:var(--cream)}
+  /* App v1: mock rewarded placements (single offer at a time) */
+  #rvOffer{position:absolute;bottom:10.5%;left:50%;transform:translateX(-50%);display:none;
+    align-items:center;gap:8px;width:min(82%,350px);background:var(--cream);color:var(--ink);
+    border:3px solid var(--ink);border-radius:11px;box-shadow:0 3px 0 var(--ink);
+    padding:8px 9px;z-index:5}
+  #rvOfferText{flex:1;min-width:0}
+  #rvOfferTitle{font-size:clamp(11px,1.7vh,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rvOfferSub{font-size:clamp(9px,1.35vh,11px);font-weight:800;color:var(--wood-dark);line-height:1.25}
+  #rvWatch{background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:9px;
+    box-shadow:0 3px 0 var(--ink);padding:8px 10px;font-size:clamp(10px,1.5vh,12.5px);font-weight:900;cursor:pointer;white-space:nowrap}
+  #rvWatch:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  #rvDismiss{background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:8px;
+    width:30px;height:30px;flex:none;font-size:14px;font-weight:900;cursor:pointer;padding:0}
+  #rvRushBtn{position:absolute;bottom:10.5%;right:2.4%;display:none;align-items:center;gap:5px;
+    background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:10px;
+    box-shadow:0 3px 0 var(--ink);padding:8px 10px;cursor:pointer;z-index:4;
+    font-size:clamp(10px,1.5vh,12.5px);font-weight:900;white-space:nowrap}
+  #rvRushBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  #rvRushBtn small{font-size:.72em;color:var(--wood-dark)}
+  #mockAdModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(59,35,20,.72);border-radius:8px;z-index:8}
+  #mockAdCard{background:var(--cream);border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);
+    padding:24px 22px;text-align:center;color:var(--ink);max-width:84%;width:320px}
+  #mockAdCard .tag{display:inline-block;background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);
+    font-weight:900;font-size:11px;letter-spacing:.06em;padding:3px 10px;border-radius:7px}
+  #mockAdCard h2{font-size:23px;font-weight:900;margin:10px 0 6px}
+  #mockAdCard p{color:var(--wood-dark);font-size:13.5px;font-weight:800;line-height:1.45}
+  #mockAdCount{font-size:38px;font-weight:900;color:var(--terra);margin:8px 0 2px}
+  #mockAdCancel{display:block;width:100%;margin-top:12px;background:var(--terra);color:var(--cream);
+    border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
+    padding:11px 20px;font-size:14px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -201,6 +232,22 @@
     <span id="questDot"></span>
   </button>
   <div id="specialBanner"><span id="specialTxt"></span></div>
+  <div id="rvOffer">
+    <div id="rvOfferText"><div id="rvOfferTitle"></div><div id="rvOfferSub"></div></div>
+    <button id="rvWatch">WATCH (MOCK)</button>
+    <button id="rvDismiss" aria-label="Dismiss offer">X</button>
+  </div>
+  <button id="rvRushBtn" aria-label="Watch mock ad for instant Rush Hour">
+    <svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#D64533" stroke="#3B2314" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <span>RUSH <small>AD (MOCK)</small></span>
+  </button>
+  <div id="mockAdModal"><div id="mockAdCard">
+    <span class="tag">MOCK AD - NO REAL SDK</span>
+    <h2>Rewarded ad</h2>
+    <p id="mockAdSub">Your reward lands when the countdown ends.</p>
+    <div id="mockAdCount">3</div>
+    <button id="mockAdCancel">CLOSE - NO REWARD</button>
+  </div></div>
   <div id="questPanel"><div id="questCard">
     <h2>DAILY QUESTS</h2>
     <div class="sub">New quests every day. Claim cash + XP.</div>
@@ -234,7 +281,8 @@
 "use strict";
 /* Ramen Rush Tycoon — standalone app v1 prototype, built on Snapchat v3.1 core.
    App-only layers: special orders, named staff with levels, daily quests,
-   offline welcome-back with mock rewarded-ad 2x, XP level separate from builds.
+   offline welcome-back with mock rewarded-ad 2x, XP level, mock rewarded
+   placements (top-off cash bag, combo revive, instant rush), telemetry stub.
    No supply chain (deferred update). Locked palette, zero emoji, zero external
    assets/URLs. Save: hatchWidget key "ramenAppSave1", localStorage fallback
    (app prototype only; Snapchat build must never use localStorage). */
@@ -261,6 +309,18 @@ const PAL={
 };
 const CUSTOMER_COLORS=[PAL.terra,PAL.teal,PAL.gold,PAL.wood,PAL.green,PAL.woodDark];
 const TIER_COLORS=[PAL.teal,PAL.terra,PAL.gold,PAL.green,PAL.woodDark];
+
+// --- telemetry stub: in-memory only, no network, never throws into gameplay ---
+const APP_OPEN_AT=Date.now();
+try{window.__ramenEvents=window.__ramenEvents||[];}catch(e){}
+function trackEvent(name,props){
+  try{
+    const ev=Object.assign({name:name,t:Date.now()},props||{});
+    if(!Array.isArray(window.__ramenEvents))window.__ramenEvents=[];
+    window.__ramenEvents.push(ev);
+    if(window.console&&console.debug)console.debug('[ramen]',name,props||{});
+  }catch(e){}
+}
 
 const W=720,H=1280,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 function fit(){
@@ -305,7 +365,9 @@ function fresh(){
     registerCash:0,ready:0,dirtyKeys:[],bestCombo:0,lastSavedAt:0,
     friends:null,
     xp:0,staffXp:{helper:0,cashier:0,cleaner:0},
-    quests:null,specialDone:0
+    quests:null,specialDone:0,
+    rv:{topOffReadyAt:0,lastTopOffPadId:null,instantRushReadyAt:0,comboReviveReadyAt:0},
+    lastUpgradeAt:0
   };
 }
 S=fresh();
@@ -316,6 +378,11 @@ function adoptSave(raw){
   if(!S.endless)S.endless={price:0,speed:0,marketing:0,tips:0};
   if(!Array.isArray(S.dirtyKeys))S.dirtyKeys=[];
   if(!S.staffXp)S.staffXp={helper:0,cashier:0,cleaner:0};
+  const rvDef={topOffReadyAt:0,lastTopOffPadId:null,instantRushReadyAt:0,comboReviveReadyAt:0};
+  S.rv=Object.assign(rvDef,(S.rv&&typeof S.rv==='object')?S.rv:{});
+  for(const k of ['topOffReadyAt','instantRushReadyAt','comboReviveReadyAt'])
+    if(!isFinite(S.rv[k]))S.rv[k]=0;
+  if(!isFinite(S.lastUpgradeAt))S.lastUpgradeAt=0;
   loadedFromSave=true;
 }
 try{
@@ -330,6 +397,9 @@ if(!loadedFromSave){
     if(raw)adoptSave(JSON.parse(raw));
   }catch(e){}
 }
+
+trackEvent('app_open',{loaded_from_save:loadedFromSave,served:S.served||0,
+  built_count:Object.keys(S.built||{}).length,cash:Math.floor(S.cash||0)});
 
 function save(){
   S.registerCash=Math.floor(registerCash);
@@ -409,7 +479,7 @@ let potTimer=0,spawnTimer=0.9,pickCd=0,serveCd=0,cashierT=0,time=0;
 let collectTickCd=0,coinBeepCd=0,cashPopT=0,shakeMag=0;
 let combo=0,comboTimer=0;
 const COMBO_WINDOW=7;
-let rushCooldown=85,rushTimer=0,vipCooldown=60+Math.random()*15;
+let rushCooldown=85,rushTimer=0,rushSource=null,vipCooldown=60+Math.random()*15;
 const customers=[],riders=[],particles=[],floaters=[],projectiles=[],rings=[];
 let riderTimer=2;
 
@@ -510,6 +580,7 @@ function renderQuests(){
       const def=QUEST_POOL.find(d=>d.id===q.id);
       if(!def||q.claimed||q.prog<def.target)return;
       q.claimed=true;S.cash+=def.reward;gainXP(20);
+      trackEvent('quest_claimed',{quest_id:def.id,reward:def.reward});
       floater(360,300,'QUEST +$'+def.reward,PAL.gold,true);
       confetti(360,300,26);beep(1040,.12,.05,'triangle');
       save();renderQuests();
@@ -547,6 +618,7 @@ function specialServe(){
   if(!special)return;
   special.prog++;
   if(special.prog>=special.target){
+    trackEvent('special_order_completed',{target:special.target,reward:special.reward});
     S.cash+=special.reward;S.specialDone=(S.specialDone||0)+1;
     floater(360,300,'SPECIAL DONE +$'+special.reward,PAL.gold,true);
     confetti(360,300,34);ringBurst(360,320,PAL.gold);
@@ -572,7 +644,8 @@ function specialServe(){
     'Momo and the team kept serving for '+mins+' min.';
   amtEl.textContent='$'+earned;
   modal.style.display='flex';
-  let adUsed=false;
+  trackEvent('rv_prompt_shown',{placement:'offline_2x',amount:earned,elapsed_sec:Math.round(elapsedSec)});
+  let adUsed=false,adCompleted=false;
   adBtn.onclick=()=>{
     if(adUsed)return;adUsed=true;
     let left=3;adBtn.disabled=true;
@@ -580,23 +653,30 @@ function specialServe(){
     const tick=setInterval(()=>{
       left--;
       if(left>0){adBtn.textContent='AD PLAYING... '+left+'s (MOCK)';return;}
-      clearInterval(tick);earned*=2;
+      clearInterval(tick);earned*=2;adCompleted=true;
+      trackEvent('rv_completed',{placement:'offline_2x',amount:earned});
       amtEl.textContent='$'+earned;
       adBtn.textContent='2X APPLIED';
       beep(1040,.12,.05,'triangle');
     },1000);
   };
   claimBtn.onclick=()=>{
+    if(!adCompleted)trackEvent('rv_failed',{placement:'offline_2x',reason:'claimed_without_ad'});
+    trackEvent('offline_claim',{elapsed_sec:Math.round(elapsedSec),amount:earned,doubled:adCompleted});
     S.cash+=earned;modal.style.display='none';paused=false;
     floater(360,300,'+$'+earned,PAL.green,true);save();
   };
 })();
 
-document.getElementById('resetBtn').onclick=()=>{
-  if(confirm('Reset your restaurant?')){
+let __resetArm=0;document.getElementById('resetBtn').onclick=(e)=>{const now=Date.now();
+  if(now-__resetArm>3000){__resetArm=now;e.target.textContent='Tap again to reset';setTimeout(()=>{e.target.textContent='Reset';},3000);return;}
+  __resetArm=0;e.target.textContent='Reset';{
     S=fresh();customers.length=0;riders.length=0;particles.length=0;floaters.length=0;projectiles.length=0;rings.length=0;
     ready=0;registerCash=0;combo=0;comboTimer=0;rushTimer=0;rushCooldown=85;vipCooldown=60+Math.random()*15;
     special=null;specialCooldown=75;paused=false;ensureQuests();
+    rvOffer=null;rvSuppressedPadId=null;rvRushPromptKey=null;
+    document.getElementById('rvOffer').style.display='none';
+    document.getElementById('rvRushBtn').style.display='none';
     player.x=S.px;player.y=S.py;player.carry=0;initTables();save();
   }
 };
@@ -640,12 +720,204 @@ function bumpCombo(){
   combo++;comboTimer=COMBO_WINDOW;
   if(combo>(S.bestCombo||0))S.bestCombo=combo;
   const el=document.getElementById('comboPill');
-  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+  el.classList.remove('pulse');requestAnimationFrame(()=>el.classList.add('pulse'));
 }
-function breakCombo(reason){
-  if(combo>=3)floater(player.x,player.y-125,reason||'STREAK LOST',PAL.terra);
+function breakCombo(reason,silent=false){
+  const len=combo;
+  if(len>0)trackEvent('combo_broken',{combo_len:len,reason:reason||'timer_expired'});
+  if(len>=3&&!silent)floater(player.x,player.y-125,reason||'STREAK LOST',PAL.terra);
   combo=0;comboTimer=0;
+  if(len>=10)offerComboRevive(len);
 }
+
+// --- mock rewarded placements: top-off cash bag, combo revive, instant rush ---
+// All MOCK (3s countdown, labelled, no SDK), opt-in only, never mid-rush forced.
+// Priority: combo revive > top-off > instant rush button. One offer at a time.
+// Cooldowns (persisted in S.rv): top-off once per pad + 180s; combo revive 45s
+// from resolution; instant rush 240s from completion (30s if ad dismissed).
+const RV_TOPOFF_COOLDOWN_MS=180000,RV_RUSH_COOLDOWN_MS=240000,RV_COMBO_COOLDOWN_MS=45000;
+let rvOffer=null;            // {placement,expiresIn,padId,shortfall,grant,comboLen}
+let rvSuppressedPadId=null;  // top-off dismissed/expired for this pad (session)
+let rvRushPromptKey=null;    // instant-rush prompt_shown dedupe per availability
+let mockAd=null;             // {placement,onReward,timer}
+function rvState(){
+  if(!S.rv||typeof S.rv!=='object')
+    S.rv={topOffReadyAt:0,lastTopOffPadId:null,instantRushReadyAt:0,comboReviveReadyAt:0};
+  return S.rv;
+}
+function anyPanelOpen(){
+  for(const id of ['questPanel','lbPanel','modal','welcomeModal']){
+    const el=document.getElementById(id);
+    if(el&&el.style.display==='flex')return true;
+  }
+  return false;
+}
+function renderRvOffer(){
+  const el=document.getElementById('rvOffer');
+  if(!rvOffer){el.style.display='none';return;}
+  document.getElementById('rvOfferTitle').textContent=rvOffer.title;
+  document.getElementById('rvOfferSub').textContent=
+    rvOffer.placement==='combo_revive'
+      ? 'Revive combo - '+Math.max(1,Math.ceil(rvOffer.expiresIn))+'s left'
+      : rvOffer.sub;
+  el.style.display='flex';
+  document.getElementById('rvRushBtn').style.display='none';
+}
+function showRvOffer(offer){
+  rvOffer=offer;
+  trackEvent('rv_prompt_shown',Object.assign({placement:offer.placement},offer.props||{}));
+  renderRvOffer();
+}
+function hideRvOffer(failReason){
+  if(rvOffer&&failReason)
+    trackEvent('rv_failed',{placement:rvOffer.placement,reason:failReason});
+  rvOffer=null;
+  document.getElementById('rvOffer').style.display='none';
+}
+function resolveComboReviveCooldown(){
+  rvState().comboReviveReadyAt=Date.now()+RV_COMBO_COOLDOWN_MS;save();
+}
+function offerComboRevive(len){
+  if(mockAd||paused||anyPanelOpen())return;
+  if(Date.now()<rvState().comboReviveReadyAt)return;
+  if(rvOffer&&rvOffer.placement==='combo_revive')return;
+  if(rvOffer)hideRvOffer('superseded_by_combo_revive'); // priority over top-off
+  showRvOffer({placement:'combo_revive',comboLen:len,expiresIn:3,
+    title:'COMBO '+len+' LOST',sub:'',props:{combo_len:len}});
+}
+function topOffGrant(pad,shortfall){
+  // exactly the shortfall + a small bonus (5% of pad cost, min $5)
+  return Math.ceil(shortfall)+Math.max(5,Math.round(pad.cost*0.05));
+}
+function checkTopOff(pad){
+  if(rvOffer||mockAd||paused||anyPanelOpen())return;
+  if(!pad||!pad.cost||!built('counter'))return;
+  const rv=rvState();
+  if(rv.lastTopOffPadId===pad.id||rvSuppressedPadId===pad.id)return;
+  if(Date.now()<rv.topOffReadyAt)return;
+  const have=S.cash+(S.paid[pad.id]||0);
+  const shortfall=pad.cost-have;
+  const ratio=shortfall/pad.cost;
+  if(ratio<0.15||ratio>0.30)return;
+  const grant=topOffGrant(pad,shortfall);
+  showRvOffer({placement:'top_off',padId:pad.id,shortfall:shortfall,grant:grant,
+    expiresIn:12,title:'CASH BAG +$'+grant,
+    sub:'Finish: '+pad.name,
+    props:{pad_id:pad.id,shortfall:Math.ceil(shortfall),grant:grant}});
+}
+function updateRvOffers(dt,pad){
+  if(rvOffer){
+    rvOffer.expiresIn-=dt;
+    if(rvOffer.expiresIn<=0){
+      const was=rvOffer;
+      hideRvOffer('expired');
+      if(was.placement==='top_off')rvSuppressedPadId=was.padId;
+      if(was.placement==='combo_revive')resolveComboReviveCooldown();
+    }else if(rvOffer.placement==='top_off'&&(!pad||pad.id!==rvOffer.padId)){
+      hideRvOffer('condition_lost');
+    }else renderRvOffer();
+  }
+  if(!rvOffer)checkTopOff(pad);
+  // instant rush button: lowest priority, hidden while any offer/ad/panel shows
+  const btn=document.getElementById('rvRushBtn');
+  const rv=rvState();
+  const showRush=!rvOffer&&!mockAd&&!paused&&!anyPanelOpen()&&built('counter')&&
+    rushTimer<=0&&rushCooldown>25&&Date.now()>=rv.instantRushReadyAt;
+  btn.style.display=showRush?'flex':'none';
+  if(showRush){
+    const key=String(rv.instantRushReadyAt);
+    if(rvRushPromptKey!==key){
+      rvRushPromptKey=key;
+      trackEvent('rv_prompt_shown',{placement:'instant_rush'});
+    }
+  }
+}
+function startRush(source){
+  rushTimer=15;rushSource=source;shake(6);
+  floater(360,260,'RUSH HOUR 1.5x TIPS',PAL.gold,true);
+  beep(660,.10,.05,'triangle');setTimeout(()=>beep(990,.14,.05,'triangle'),100);
+  if(built('table1'))spawnCustomer(true);
+  trackEvent('rush_started',{source:source});
+}
+function startMockAd(placement,onReward){
+  if(mockAd)return;
+  const modal=document.getElementById('mockAdModal');
+  const countEl=document.getElementById('mockAdCount');
+  document.getElementById('mockAdSub').textContent=
+    placement==='top_off'?'Your cash bag lands when the countdown ends.':
+    placement==='combo_revive'?'Your combo returns when the countdown ends.':
+    'Rush Hour starts when the countdown ends.';
+  let left=3;countEl.textContent=left;
+  modal.style.display='flex';paused=true;
+  mockAd={placement:placement,onReward:onReward,timer:null};
+  mockAd.timer=setInterval(()=>{
+    left--;
+    if(left>0){countEl.textContent=left;return;}
+    const done=mockAd;mockAd=null;
+    clearInterval(done.timer);
+    modal.style.display='none';paused=false;
+    trackEvent('rv_completed',{placement:done.placement});
+    done.onReward();
+  },1000);
+}
+document.getElementById('mockAdCancel').onclick=()=>{
+  if(!mockAd)return;
+  const done=mockAd;mockAd=null;
+  clearInterval(done.timer);
+  document.getElementById('mockAdModal').style.display='none';paused=false;
+  trackEvent('rv_failed',{placement:done.placement,reason:'ad_dismissed'});
+  if(done.placement==='combo_revive')resolveComboReviveCooldown();
+  if(done.placement==='instant_rush'){
+    rvState().instantRushReadyAt=Date.now()+30000;save();
+  }
+};
+document.getElementById('rvDismiss').onclick=()=>{
+  if(!rvOffer)return;
+  const was=rvOffer;
+  hideRvOffer('dismissed');
+  if(was.placement==='top_off')rvSuppressedPadId=was.padId;
+  if(was.placement==='combo_revive')resolveComboReviveCooldown();
+};
+document.getElementById('rvWatch').onclick=()=>{
+  if(!rvOffer||mockAd)return;
+  const offer=rvOffer;
+  hideRvOffer(null); // accepted, not a failure
+  if(offer.placement==='top_off'){
+    rvSuppressedPadId=offer.padId; // no instant re-prompt if the ad is dismissed
+    startMockAd('top_off',()=>{
+      const pad=nextPad();
+      let grant=offer.grant;
+      if(pad&&pad.id===offer.padId){
+        const shortfall=Math.max(0,pad.cost-(S.cash+(S.paid[pad.id]||0)));
+        grant=topOffGrant(pad,shortfall);
+      }
+      S.cash+=grant;cashPopT=0.14;
+      floater(360,300,'CASH BAG +$'+grant,PAL.green,true);
+      confetti(360,300,24);beep(1040,.12,.05,'triangle');
+      const rv=rvState();
+      rv.lastTopOffPadId=offer.padId;
+      rv.topOffReadyAt=Date.now()+RV_TOPOFF_COOLDOWN_MS;
+      save();
+    });
+  }else if(offer.placement==='combo_revive'){
+    startMockAd('combo_revive',()=>{
+      combo=offer.comboLen+combo;comboTimer=COMBO_WINDOW;
+      if(combo>(S.bestCombo||0))S.bestCombo=combo;
+      questEvent('combo',combo);
+      floater(player.x,player.y-125,'COMBO REVIVED '+combo,PAL.gold,true);
+      confetti(player.x,player.y-90,22);beep(1040,.12,.05,'triangle');
+      resolveComboReviveCooldown();
+    });
+  }
+};
+document.getElementById('rvRushBtn').onclick=()=>{
+  if(mockAd||rvOffer||paused||rushTimer>0||!built('counter'))return;
+  if(Date.now()<rvState().instantRushReadyAt)return;
+  startMockAd('instant_rush',()=>{
+    rvState().instantRushReadyAt=Date.now()+RV_RUSH_COOLDOWN_MS;
+    startRush('rewarded');save();
+  });
+};
 function updateSquash(actor,dt){
   const sp=Math.hypot(actor.vx||0,actor.vy||0);
   const delta=sp-(actor.prevSp||0);
@@ -699,8 +971,8 @@ let hintHidden=false;function hideHint(){if(!hintHidden){hintHidden=true;const h
 const joy={active:false,ox:0,oy:0,dx:0,dy:0,id:null};
 function toGame(e){const r=canvas.getBoundingClientRect();
   return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
-canvas.addEventListener('pointerdown',e=>{hideHint();const p=toGame(e);joy.active=true;joy.id=e.pointerId;
-  joy.ox=p.x;joy.oy=p.y;joy.dx=0;joy.dy=0;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{try{if(audio&&audio.state==='suspended')audio.resume();}catch(_e){}hideHint();const p=toGame(e);joy.active=true;joy.id=e.pointerId;
+  joy.ox=p.x;joy.oy=p.y;joy.dx=0;joy.dy=0;try{canvas.setPointerCapture(e.pointerId);}catch(_e){}});
 canvas.addEventListener('pointermove',e=>{if(!joy.active||e.pointerId!==joy.id)return;const p=toGame(e);
   let dx=p.x-joy.ox,dy=p.y-joy.oy;const m=Math.hypot(dx,dy);
   if(m>64){dx=dx/m*64;dy=dy/m*64;}joy.dx=dx/64;joy.dy=dy/64;});
@@ -792,6 +1064,7 @@ function serveFront(carrier){
   const c=customers.find(c=>c.state==='queue'&&Math.abs(c.y-QUEUE[0].y)<26);
   if(!c||carrier.carry<=0)return false;
   carrier.carry--;S.served++;bumpCombo();
+  if(S.served===1)trackEvent('first_serve',{served:1});
   gainXP(2);questEvent('serve');questEvent('combo',combo);specialServe();
   if(carrier!==player)staffAction('helper');
   const mult=comboMult(),rushTipMult=rushTimer>0?1.5:1;
@@ -856,6 +1129,7 @@ function serveRider(carrier){
   const r=riders.find(r=>r.state==='wait'&&Math.abs(r.y-RIDER_SLOTS[0].y)<24);
   if(!r||carrier.carry<=0)return false;
   carrier.carry--;S.served++;bumpCombo();r.state='leave';
+  if(S.served===1)trackEvent('first_serve',{served:1});
   gainXP(2);questEvent('serve');questEvent('rider');questEvent('combo',combo);specialServe();
   if(carrier!==player)staffAction('helper');
   const mult=comboMult();
@@ -1003,24 +1277,24 @@ function update(dt){
   if(coinBeepCd>0)coinBeepCd=Math.max(0,coinBeepCd-dt);
   if(shakeMag>0)shakeMag=Math.max(0,shakeMag-dt*24);
   if(cashPopT>0)cashPopT=Math.max(0,cashPopT-dt);
-  if(combo>0){comboTimer-=dt;if(comboTimer<=0){combo=0;comboTimer=0;}}
+  if(combo>0){comboTimer-=dt;if(comboTimer<=0)breakCombo(null,true);}
 
-  // Rush hour cycle (85s cooldown, 15s duration, 1.5x tips; shake only on rush start)
-  if(built('table1')){
-    if(rushTimer>0){
-      rushTimer-=dt;
-      if(rushTimer<=0){rushTimer=0;rushCooldown=85;floater(360,260,'RUSH DONE',PAL.teal,true);}
-    }else{
-      rushCooldown-=dt;
-      if(rushCooldown<=0){
-        rushTimer=15;shake(6);
-        floater(360,260,'RUSH HOUR 1.5x TIPS',PAL.gold,true);
-        beep(660,.10,.05,'triangle');setTimeout(()=>beep(990,.14,.05,'triangle'),100);
-        spawnCustomer(true);
-      }
+  // Rush hour cycle (85s natural cooldown, 15s duration, 1.5x tips).
+  // Rewarded rush can start after the counter; it does not reset the natural
+  // cooldown, so it complements rather than replaces the natural timer.
+  if(rushTimer>0){
+    rushTimer-=dt;
+    if(rushTimer<=0){
+      rushTimer=0;
+      if(rushSource==='natural')rushCooldown=85;
+      rushSource=null;
+      floater(360,260,'RUSH DONE',PAL.teal,true);
     }
-    vipCooldown-=dt;
+  }else if(built('table1')){
+    rushCooldown-=dt;
+    if(rushCooldown<=0)startRush('natural');
   }
+  if(built('table1'))vipCooldown-=dt;
 
   let mx=joy.dx,my=joy.dy;
   if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
@@ -1095,11 +1369,20 @@ function update(dt){
   }
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.life-=dt*0.88;f.y-=dt*(f.big?48:40);
     if(f.life<=0)floaters.splice(i,1);}
+  updateRvOffers(dt,pad);
   updateHUD(pad);
-  if(document.getElementById('lbPanel').style.display==='flex')renderLeaderboard();
+  if(document.getElementById('lbPanel').style.display==='flex'&&(!window.__lbT||performance.now()-window.__lbT>1000)){window.__lbT=performance.now();renderLeaderboard();}
 }
 
 function completePad(pad){
+  const upgradeNow=Date.now();
+  trackEvent('upgrade_purchased',{pad_id:pad.id,
+    time_since_prev:Math.round((upgradeNow-(S.lastUpgradeAt||APP_OPEN_AT))/100)/10,
+    cost:pad.cost,endless:!!pad.endless});
+  S.lastUpgradeAt=upgradeNow;
+  const funnel={door:'door_open',counter:'counter_built',table1:'table1_built',
+    helper:'helper_hired',expand:'expand_built'};
+  if(funnel[pad.id])trackEvent(funnel[pad.id],{pad_id:pad.id});
   if(pad.endless){
     const prevCycle=shopCycle();
     S.endless=S.endless||{price:0,speed:0,marketing:0,tips:0};
@@ -1184,7 +1467,7 @@ function updateHUD(pad){
 }
 
 // ---- vector drawing primitives (locked #3B2314 3-4px outlines) ----
-function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);}else{r=Math.min(r,w/2,h/2);ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}}
 function strokeRR(x,y,w,h,r,fill,lw=3.5){
   rr(x,y,w,h,r);
   if(fill){ctx.fillStyle=fill;ctx.fill();}
