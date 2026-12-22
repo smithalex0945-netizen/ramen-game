@@ -172,6 +172,41 @@
   #mockAdCancel{display:block;width:100%;margin-top:12px;background:var(--terra);color:var(--cream);
     border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
     padding:11px 20px;font-size:14px;font-weight:900;cursor:pointer}
+  /* P2: gems pill, travel + mute buttons, login rewards, gem shop */
+  #gemPill{color:var(--teal);min-width:19%;padding:5px 8px;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-size:clamp(14px,2.5vh,20px);font-weight:900;font-variant-numeric:tabular-nums;pointer-events:auto;cursor:pointer}
+  #travelBtn{position:absolute;top:27.8%;right:2.4%;display:none;align-items:center;gap:5px;
+    background:var(--teal);color:var(--cream);border:3px solid var(--ink);border-radius:10px;
+    box-shadow:0 3px 0 var(--ink);padding:9px 10px;cursor:pointer;z-index:4;
+    font-size:clamp(10px,1.5vh,12.5px);font-weight:900;white-space:nowrap}
+  #travelBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  #muteBtn{position:absolute;top:34.6%;right:2.4%;width:clamp(38px,6.2vh,52px);height:clamp(38px,6.2vh,52px);min-width:44px;min-height:44px;
+    background:var(--cream);border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
+    cursor:pointer;z-index:4;display:flex;align-items:center;justify-content:center;padding:0}
+  #muteBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  #loginModal,#gemPanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(59,35,20,.65);border-radius:8px;z-index:7}
+  #loginCard,#gemCard{background:var(--cream);border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);
+    padding:22px 18px;text-align:center;color:var(--ink);width:88%;max-width:380px}
+  #loginCard .tag,#gemCard .tag{display:inline-block;background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);
+    font-weight:900;font-size:11px;letter-spacing:.06em;padding:3px 10px;border-radius:7px}
+  #loginCard h2,#gemCard h2{font-size:23px;font-weight:900;margin:10px 0 6px}
+  #loginCard p,#gemCard p{color:var(--wood-dark);font-size:13.5px;font-weight:800;line-height:1.45}
+  #loginDays{display:flex;gap:5px;margin:14px 0 4px}
+  .loginDay{flex:1;border:2.5px solid var(--ink);border-radius:9px;padding:7px 2px;background:#f9e3c6;
+    font-size:10px;font-weight:900;color:var(--wood-dark)}
+  .loginDay b{display:block;font-size:12px;color:var(--ink);margin:2px 0}
+  .loginDay.today{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+  .loginDay.done{background:var(--teal);color:var(--cream)}
+  .loginDay.done b{color:var(--cream)}
+  #loginClaim,#gemCard button{display:block;width:100%;margin-top:12px;border:3px solid var(--ink);border-radius:10px;
+    box-shadow:0 3px 0 var(--ink);padding:12px 16px;font-size:14px;font-weight:900;cursor:pointer}
+  #loginClaim{background:var(--terra);color:var(--cream)}
+  #gemTipsBtn{background:var(--teal);color:var(--cream)}
+  #gemRushBtn{background:var(--gold);color:var(--ink)}
+  #gemClose{background:var(--cream);color:var(--ink)}
+  #gemCard button:disabled{opacity:.5;cursor:default;box-shadow:none}
+  #modalTravelBtn{display:none;background:var(--teal)!important}
 </style>
 </head>
 <body>
@@ -186,6 +221,13 @@
       </svg>
       <span id="cashVal">$60</span>
     </div>
+    <button class="cardHud" id="gemPill" title="Gems" aria-label="Gems">
+      <svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 3H17L21 9L12 21L3 9Z" fill="#1F8A8C" stroke="#3B2314" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M3 9H21M7 3L12 9L17 3M12 9V21" fill="none" stroke="#FFF3E0" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+      <span id="gemVal">0</span>
+    </button>
     <div class="cardHud" id="lvlPill">
       <div id="lvlTop"><span id="lvlText">SHOP LV 1</span><span id="servedText">0 SERVED</span></div>
       <div id="lvlBar"><div id="lvlFill"></div></div>
@@ -231,6 +273,20 @@
     </svg>
     <span id="questDot"></span>
   </button>
+  <button id="travelBtn" title="Travel" aria-label="Travel to other location">
+    <svg class="svgIcon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="17" cy="5" r="3" fill="#F2B632" stroke="#3B2314" stroke-width="2.2"/>
+      <path d="M2 17C5 14.5 8 14.5 11 17C14 19.5 17 19.5 20 17L22 20H2Z" fill="#FFF3E0" stroke="#3B2314" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg>
+    <span id="travelTxt">BEACH STALL</span>
+  </button>
+  <button id="muteBtn" title="Sound on/off" aria-label="Toggle sound">
+    <svg style="width:62%;height:62%" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 10V14H8L14 19V5L8 10Z" fill="#1F8A8C" stroke="#3B2314" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M16.5 9C18 10.5 18 13.5 16.5 15M19 6.5C21.5 9.5 21.5 14.5 19 17.5" fill="none" stroke="#3B2314" stroke-width="2.3" stroke-linecap="round"/>
+      <path id="muteSlash" d="M3 3L21 21" stroke="#D64533" stroke-width="3.2" stroke-linecap="round" style="display:none"/>
+    </svg>
+  </button>
   <div id="specialBanner"><span id="specialTxt"></span></div>
   <div id="rvOffer">
     <div id="rvOfferText"><div id="rvOfferTitle"></div><div id="rvOfferSub"></div></div>
@@ -262,6 +318,21 @@
     <button id="welcomeAd">WATCH AD: 2X EARNINGS</button>
     <button id="welcomeClaim">CLAIM</button>
   </div></div>
+  <div id="loginModal"><div id="loginCard">
+    <span class="tag">DAILY LOGIN</span>
+    <h2 id="loginTitle">Day 1 reward</h2>
+    <p>Come back every day for bigger rewards. Miss a day and the streak restarts.</p>
+    <div id="loginDays"></div>
+    <button id="loginClaim">CLAIM</button>
+  </div></div>
+  <div id="gemPanel"><div id="gemCard">
+    <span class="tag">GEMS</span>
+    <h2 id="gemTitle">0 gems</h2>
+    <p>Earn gems from special orders, daily quests and login rewards. Spend them here.</p>
+    <button id="gemTipsBtn">TIPS +10% FOREVER</button>
+    <button id="gemRushBtn">INSTANT RUSH</button>
+    <button id="gemClose">BACK TO SHOP</button>
+  </div></div>
   <div id="lbPanel"><div id="lbCard">
     <h2>FRIENDS</h2>
     <div class="sub" id="lbSub">Ranked by level, then served</div>
@@ -271,9 +342,10 @@
   <div id="hint">DRAG OR WASD</div>
   <button id="resetBtn">RESET</button>
   <div id="modal"><div id="card">
-    <span class="tag">NEW LOCATION SOON</span>
-    <h2>Shop Expanded!</h2>
-    <p>Your ramen stall is booming. The Beach Stall location opens next: ice drinks, new customers, same rush.</p>
+    <span class="tag" id="modalTag">NEW LOCATION SOON</span>
+    <h2 id="modalTitle">Shop Expanded!</h2>
+    <p id="modalText">Your ramen stall is booming. Hire a cleaner to finish the shop and unlock the Beach Stall: ice drinks, new customers, same rush.</p>
+    <button id="modalTravelBtn">TRAVEL TO BEACH STALL</button>
     <button id="continueBtn">KEEP PLAYING</button>
   </div></div>
 </div></div>
@@ -282,7 +354,8 @@
 /* Ramen Rush Tycoon — standalone app v1 prototype, built on Snapchat v3.1 core.
    App-only layers: special orders, named staff with levels, daily quests,
    offline welcome-back with mock rewarded-ad 2x, XP level, mock rewarded
-   placements (top-off cash bag, combo revive, instant rush), telemetry stub.
+   placements (top-off cash bag, combo revive, instant rush), telemetry stub,
+   Beach Stall location 2, 7-day login rewards, gems, mute toggle (P2).
    No supply chain (deferred update). Locked palette, zero emoji, zero external
    assets/URLs. Save: hatchWidget key "ramenAppSave1", localStorage fallback
    (app prototype only; Snapchat build must never use localStorage). */
@@ -366,6 +439,9 @@ function fresh(){
     friends:null,
     xp:0,staffXp:{helper:0,cashier:0,cleaner:0},
     quests:null,specialDone:0,
+    gems:0,gemTips:0,muted:false,
+    login:{lastDay:'',streak:0},
+    location:'shop',beachUnlocked:false,locState:{shop:null,beach:null},awaySince:{},
     rv:{topOffReadyAt:0,lastTopOffPadId:null,instantRushReadyAt:0,comboReviveReadyAt:0},
     lastUpgradeAt:0
   };
@@ -383,6 +459,16 @@ function adoptSave(raw){
   for(const k of ['topOffReadyAt','instantRushReadyAt','comboReviveReadyAt'])
     if(!isFinite(S.rv[k]))S.rv[k]=0;
   if(!isFinite(S.lastUpgradeAt))S.lastUpgradeAt=0;
+  if(!isFinite(S.gems)||S.gems<0)S.gems=0;
+  if(!isFinite(S.gemTips)||S.gemTips<0)S.gemTips=0;
+  S.muted=!!S.muted;
+  if(!S.login||typeof S.login!=='object')S.login={lastDay:'',streak:0};
+  if(typeof S.login.lastDay!=='string')S.login.lastDay='';
+  if(!isFinite(S.login.streak))S.login.streak=0;
+  if(S.location!=='beach')S.location='shop';
+  S.beachUnlocked=!!S.beachUnlocked;
+  if(!S.locState||typeof S.locState!=='object')S.locState={shop:null,beach:null};
+  if(!S.awaySince||typeof S.awaySince!=='object')S.awaySince={};
   loadedFromSave=true;
 }
 try{
@@ -408,6 +494,12 @@ function save(){
   const dk=[];
   for(const t of tables)t.seats.forEach((s,si)=>{if(s.state==='dirty')dk.push(t.id+':'+si);});
   S.dirtyKeys=dk;
+  try{ // keep per-location snapshot current so travel/offline maths stay honest
+    if(!S.locState)S.locState={shop:null,beach:null};
+    S.locState[S.location]={built:S.built,paid:S.paid,endlessTier:S.endlessTier||0,
+      endless:S.endless,registerCash:S.registerCash,ready:S.ready,
+      dirtyKeys:dk.slice(),px:player.x,py:player.y};
+  }catch(e){}
   try{
     if(window.hatchWidget&&window.hatchWidget.setState)
       window.hatchWidget.setState({ramenAppSave1:S});
@@ -419,6 +511,29 @@ setInterval(save,2500);
 
 const built=id=>!!S.built[id];
 const endLvl=k=>((S.endless&&S.endless[k])||0);
+// --- P2: Beach Stall location (same core loop, themed pads/prices/palette) ---
+const isBeach=()=>S.location==='beach';
+const itemWord=()=>isBeach()?'drinks':'bowls';
+const BEACH_PAD_THEME={
+  door:['Open the stall','DOOR'],counter:['Build juice counter','JUICE BAR'],
+  table1:['Add beach table','TABLE'],pot2:['Second blender','BLENDER 2'],
+  table2:['Add beach table','TABLE'],fastpot:['Turbo blenders','BLENDERS'],
+  helper:['Hire server','SERVER'],drinks:['Coconut station','COCONUT'],
+  menuboard:['Menu board (+$3)','MENU'],table3:['Add beach table','TABLE'],
+  cashier:['Hire cashier','CASHIER'],training:['Staff training','TRAINING'],
+  tray:['Bigger tray','TRAY'],takeaway:['Beach window','WINDOW'],
+  bench:['Waiting bench','QUEUE'],expand:['Expand deck','EXPAND'],
+  decor:['Beach decor','DECOR'],spicy:['Tropical menu','TROPICAL'],
+  cleaner:['Hire cleaner','CLEANER'],
+};
+const BEACH_COST_MULT=2.2;
+function padView(pad){
+  if(!isBeach()||!pad)return pad;
+  const theme=BEACH_PAD_THEME[pad.id];
+  if(!theme)return pad;
+  return Object.assign({},pad,{name:theme[0],label:theme[1],
+    cost:pad.cost?Math.round(pad.cost*BEACH_COST_MULT/10)*10:0});
+}
 const ENDLESS=[
  {key:'price',    icon:'star',     name:'Premium menu',   effect:'bowls +$3',   floater:'Bowls now +$3',   x:430,y:368,fx:403,fy:240},
  {key:'speed',    icon:'speed',    name:'Faster staff',   effect:'staff +8%',   floater:'Staff +8% speed', x:600,y:388,fx:600,fy:300},
@@ -426,15 +541,15 @@ const ENDLESS=[
  {key:'tips',     icon:'coin',     name:'Bigger tips',    effect:'tips +$4',    floater:'Tips now +$4',    x:360,y:1018,fx:439,fy:430},
 ];
 function nextPad(){
-  const p=PADS.find(p=>!built(p.id));if(p)return p;
+  const p=PADS.find(p=>!built(p.id));if(p)return padView(p);
   const tier=S.endlessTier||0,u=ENDLESS[tier%ENDLESS.length];
   const nextLv=Math.floor(tier/ENDLESS.length)+1;
   return{
     id:'endless_'+tier,key:u.key,icon:u.icon,
-    name:u.name+' Lv '+nextLv+': '+u.effect,
-    shortLabel:u.name.toUpperCase()+' LV '+nextLv+': '+u.effect.toUpperCase(),
-    effect:u.effect,floaterMsg:u.floater,
-    cost:Math.round(750*Math.pow(1.20,tier)),
+    name:u.name+' Lv '+nextLv+': '+(isBeach()?u.effect.replace('bowls','drinks'):u.effect),
+    shortLabel:u.name.toUpperCase()+' LV '+nextLv+': '+(isBeach()?u.effect.replace('bowls','drinks'):u.effect).toUpperCase(),
+    effect:u.effect,floaterMsg:isBeach()?u.floater.replace('Bowls','Drinks'):u.floater,
+    cost:Math.round(750*Math.pow(1.20,tier)*(isBeach()?BEACH_COST_MULT:1)),
     x:u.x,y:u.y,fx:u.fx,fy:u.fy,
     endless:true,nextLv
   };
@@ -442,15 +557,21 @@ function nextPad(){
 function upcomingPads(count=2){
   const idx=PADS.findIndex(p=>!built(p.id));
   if(idx<0)return[];
-  return PADS.slice(idx+1,idx+1+count);
+  return PADS.slice(idx+1,idx+1+count).map(padView);
 }
-const levelNow=()=>1+Object.keys(S.built).length+(S.endlessTier||0);
+const levelNow=()=>{
+  let n=1+Object.keys(S.built).length+(S.endlessTier||0);
+  const other=S.locState&&S.locState[isBeach()?'shop':'beach'];
+  if(other&&other.built)n+=Object.keys(other.built).length+(other.endlessTier||0);
+  return n;
+};
 const bowlPrice=()=>{
   const pLvl=endLvl('price');
-  const base=14+(built('menuboard')?3:0)+(built('spicy')?8:0)+pLvl*3;
+  const base=(isBeach()?22:14)+(built('menuboard')?3:0)+(built('spicy')?8:0)+pLvl*3;
   return Math.round(base*(1+pLvl*0.08));
 };
-const tipBase=()=>6+(built('decor')?3:0)+endLvl('tips')*4;
+const tipBase=()=>Math.round((6+(isBeach()?2:0)+(built('decor')?3:0)+endLvl('tips')*4)
+  *(1+0.10*(S.gemTips||0)));
 const carryCap=()=>built('tray')?6:3;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const shopCycle=()=>Math.floor((S.endlessTier||0)/ENDLESS.length);
@@ -545,6 +666,7 @@ function todayKey(){
   __dayCache=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   __dayCacheAt=now;return __dayCache;}
 const questReward=def=>Math.round(def.reward*(bowlPrice()/14));
+const questGems=def=>1+(def.reward>=150?1:0)+(def.reward>=260?1:0); // 1-3 gems
 function ensureQuests(){
   const day=todayKey();
   if(S.quests&&S.quests.day===day&&Array.isArray(S.quests.list))return;
@@ -579,7 +701,7 @@ function renderQuests(){
     const def=QUEST_POOL.find(d=>d.id===q.id);if(!def)return '';
     const done=q.prog>=def.target,frac=Math.min(1,q.prog/def.target);
     return '<div class="qRow"><div class="qTop"><span class="qName">'+def.name+'</span>'+
-      '<span class="qReward">+$'+questReward(def)+' +20 XP</span></div>'+
+      '<span class="qReward">+$'+questReward(def)+' +'+questGems(def)+' GEM +20 XP</span></div>'+
       '<div class="qBar"><div class="qFill" style="width:'+(frac*100)+'%"></div></div>'+
       '<div class="qMeta"><span>'+Math.min(q.prog,def.target)+' / '+def.target+'</span>'+
       '<button class="qClaim" data-qi="'+i+'" '+((done&&!q.claimed)?'':'disabled')+'>'+
@@ -590,8 +712,9 @@ function renderQuests(){
       const q=S.quests.list[+btn.dataset.qi];
       const def=QUEST_POOL.find(d=>d.id===q.id);
       if(!def||q.claimed||q.prog<def.target)return;
-      q.claimed=true;const qr=questReward(def);S.cash+=qr;gainXP(20);
-      trackEvent('quest_claimed',{quest_id:def.id,reward:qr});
+      q.claimed=true;const qr=questReward(def),qg=questGems(def);S.cash+=qr;gainXP(20);
+      trackEvent('quest_claimed',{quest_id:def.id,reward:qr,gems:qg});
+      addGems(qg,'quest');
       floater(360,300,'QUEST +$'+qr,PAL.gold,true);
       confetti(360,300,26);beep(1040,.12,.05,'triangle');
       save();renderQuests();
@@ -622,7 +745,7 @@ function updateSpecial(dt){
     const target=12+Math.min(18,Math.floor(S.served/40));
     special={target,prog:0,timeLeft:60,
       reward:Math.round(target*bowlPrice()*0.8)+50};
-    floater(360,300,'SPECIAL ORDER: '+target+' BOWLS!',PAL.gold,true);
+    floater(360,300,'SPECIAL ORDER: '+target+' '+itemWord().toUpperCase()+'!',PAL.gold,true);
     beep(784,.12,.05,'triangle');setTimeout(()=>beep(1046,.14,.05,'triangle'),110);
   }
 }
@@ -630,14 +753,204 @@ function specialServe(){
   if(!special)return;
   special.prog++;
   if(special.prog>=special.target){
-    trackEvent('special_order_completed',{target:special.target,reward:special.reward});
+    const sg=Math.min(5,2+Math.floor(special.target/10)); // 3-5 gems
+    trackEvent('special_order_completed',{target:special.target,reward:special.reward,gems:sg});
     S.cash+=special.reward;S.specialDone=(S.specialDone||0)+1;
+    addGems(sg,'special_order');
     floater(360,300,'SPECIAL DONE +$'+special.reward,PAL.gold,true);
     confetti(360,300,34);ringBurst(360,320,PAL.gold);
     beep(1040,.12,.05,'triangle');setTimeout(()=>beep(1318,.16,.05,'triangle'),110);
     gainXP(30);special=null;specialCooldown=100+Math.random()*40;save();
   }
 }
+
+
+// ===== P2: gems, 7-day login, Beach Stall travel, mute =====
+function addGems(n,src){
+  if(!n)return;
+  S.gems=(S.gems||0)+n;
+  trackEvent('gems_earned',{amount:n,source:src||'unknown',balance:S.gems});
+  floater(360,262,'+'+n+' GEMS',PAL.teal,true);
+}
+// --- gem spends: permanent +10% tips (stacking) or instant rush ---
+const gemTipsCost=()=>10+5*(S.gemTips||0);
+const GEM_RUSH_COST=5;
+function renderGemPanel(){
+  document.getElementById('gemTitle').textContent=(S.gems||0)+' gems';
+  const tipsBtn=document.getElementById('gemTipsBtn');
+  tipsBtn.textContent='TIPS +10% FOREVER - '+gemTipsCost()+' GEMS'+
+    ((S.gemTips||0)>0?' (NOW +'+(S.gemTips*10)+'%)':'');
+  tipsBtn.disabled=(S.gems||0)<gemTipsCost();
+  const rushBtn=document.getElementById('gemRushBtn');
+  rushBtn.textContent='INSTANT RUSH - '+GEM_RUSH_COST+' GEMS';
+  rushBtn.disabled=(S.gems||0)<GEM_RUSH_COST||rushTimer>0||!built('counter');
+}
+function spendGemsTips(){
+  const cost=gemTipsCost();
+  if((S.gems||0)<cost)return false;
+  S.gems-=cost;S.gemTips=(S.gemTips||0)+1;
+  trackEvent('gems_spent',{amount:cost,item:'tips_boost',level:S.gemTips,balance:S.gems});
+  floater(360,300,'TIPS +'+(S.gemTips*10)+'% FOREVER',PAL.teal,true);
+  confetti(360,300,26);beep(1040,.12,.05,'triangle');
+  save();renderGemPanel();return true;
+}
+function spendGemsRush(){
+  if((S.gems||0)<GEM_RUSH_COST||rushTimer>0||!built('counter'))return false;
+  S.gems-=GEM_RUSH_COST;
+  trackEvent('gems_spent',{amount:GEM_RUSH_COST,item:'instant_rush',balance:S.gems});
+  document.getElementById('gemPanel').style.display='none';
+  startRush('gems');save();return true;
+}
+document.getElementById('gemPill').onclick=()=>{
+  renderGemPanel();document.getElementById('gemPanel').style.display='flex';};
+document.getElementById('gemClose').onclick=()=>
+  document.getElementById('gemPanel').style.display='none';
+document.getElementById('gemTipsBtn').onclick=()=>spendGemsTips();
+document.getElementById('gemRushBtn').onclick=()=>spendGemsRush();
+
+// --- 7-day login rewards: streak in save, claim modal on open if new day ---
+const LOGIN_CASH=[100,150,200,300,400,600,1000];
+const LOGIN_GEMS=[1,1,2,2,3,3,5];
+let pendingLoginDay=0; // 1-7 when a claim is due, else 0
+function dayKeyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function loginCashFor(day){return Math.round(LOGIN_CASH[day-1]*(bowlPrice()/14)/10)*10;}
+function maybeShowLogin(){
+  if(pendingLoginDay>0)return; // already showing
+  const today=todayKey();
+  if(!S.login)S.login={lastDay:'',streak:0};
+  if(S.login.lastDay===today)return;
+  if(document.getElementById('welcomeModal').style.display==='flex')return; // after offline claim
+  const yesterday=dayKeyOf(new Date(Date.now()-86400000));
+  pendingLoginDay=(S.login.lastDay===yesterday)
+    ? ((S.login.streak||0)>=7?1:(S.login.streak||0)+1) // reset after day 7
+    : 1; // missed a day (or first open): streak restarts
+  document.getElementById('loginTitle').textContent='Day '+pendingLoginDay+' reward';
+  document.getElementById('loginDays').innerHTML=LOGIN_CASH.map((c,i)=>{
+    const day=i+1;
+    const cls=day===pendingLoginDay?' today':(day<pendingLoginDay?' done':'');
+    return '<div class="loginDay'+cls+'">DAY '+day+'<b>$'+loginCashFor(day)+'</b>+'+LOGIN_GEMS[i]+' GEM</div>';
+  }).join('');
+  document.getElementById('loginClaim').textContent=
+    'CLAIM $'+loginCashFor(pendingLoginDay)+' + '+LOGIN_GEMS[pendingLoginDay-1]+' GEMS';
+  document.getElementById('loginModal').style.display='flex';
+  paused=true;
+  trackEvent('login_reward_shown',{streak_day:pendingLoginDay});
+}
+function claimLogin(){
+  if(pendingLoginDay<=0)return false;
+  const day=pendingLoginDay,cash=loginCashFor(day),gems=LOGIN_GEMS[day-1];
+  pendingLoginDay=0;
+  S.login={lastDay:todayKey(),streak:day};
+  S.cash+=cash;
+  document.getElementById('loginModal').style.display='none';
+  paused=false;
+  trackEvent('login_reward_claimed',{streak_day:day,cash:cash,gems:gems});
+  floater(360,300,'DAY '+day+' +$'+cash,PAL.gold,true);
+  addGems(gems,'login');
+  confetti(360,300,30);beep(1040,.12,.05,'triangle');
+  save();return true;
+}
+document.getElementById('loginClaim').onclick=()=>claimLogin();
+
+// --- Beach Stall travel: snapshot-swap per-location shop state ---
+function freshLocState(){
+  return {built:{},paid:{},endlessTier:0,endless:{price:0,speed:0,marketing:0,tips:0},
+    registerCash:0,ready:0,dirtyKeys:[],px:360,py:1185};
+}
+function snapshotLoc(){
+  const dk=[];
+  for(const t of tables)t.seats.forEach((s,si)=>{if(s.state==='dirty')dk.push(t.id+':'+si);});
+  return {built:S.built,paid:S.paid,endlessTier:S.endlessTier||0,endless:S.endless,
+    registerCash:Math.floor(registerCash),ready:ready,dirtyKeys:dk,px:player.x,py:player.y};
+}
+function applyLoc(snap){
+  const st=Object.assign(freshLocState(),snap||{});
+  S.built=st.built||{};S.paid=st.paid||{};S.endlessTier=st.endlessTier||0;
+  S.endless=st.endless||{price:0,speed:0,marketing:0,tips:0};
+  registerCash=st.registerCash||0;ready=st.ready||0;
+  S.dirtyKeys=Array.isArray(st.dirtyKeys)?st.dirtyKeys:[];
+  player.x=st.px||360;player.y=st.py||1185;player.carry=0;player.vx=0;player.vy=0;
+  initTables();
+}
+function awayEarnings(loc){
+  // old shop earns while away: same formula as offline welcome-back, 2h cap
+  const since=S.awaySince&&S.awaySince[loc];
+  if(!since||!built('helper'))return 0;
+  const elapsedSec=Math.min(7200,(Date.now()-since)/1000);
+  if(elapsedSec<60)return 0;
+  const builtCount=Object.keys(S.built).length;
+  const staffCount=['helper','cashier','cleaner'].filter(id=>built(id)).length;
+  const shopMult=1+Math.min(1,(builtCount/PADS.length)*0.7+staffCount*0.1);
+  return Math.round(elapsedSec*0.05*(bowlPrice()/14)*shopMult);
+}
+function updateTravelBtn(){
+  const btn=document.getElementById('travelBtn');
+  btn.style.display=S.beachUnlocked?'flex':'none';
+  document.getElementById('travelTxt').textContent=isBeach()?'RAMEN SHOP':'BEACH STALL';
+}
+function travelTo(loc){
+  if(loc!=='shop'&&loc!=='beach')return false;
+  if(loc===S.location)return false;
+  if(loc==='beach'&&!S.beachUnlocked)return false;
+  if(!S.locState)S.locState={shop:null,beach:null};
+  if(!S.awaySince)S.awaySince={};
+  S.locState[S.location]=snapshotLoc();
+  S.awaySince[S.location]=Date.now(); // the shop we leave keeps earning
+  S.location=loc;
+  applyLoc(S.locState[loc]);
+  customers.length=0;riders.length=0;particles.length=0;projectiles.length=0;rings.length=0;
+  combo=0;comboTimer=0;special=null;specialCooldown=75;
+  for(const st of staff){st.carry=0;st.x=600;st.y=st.role==='cleaner'?245:330;st.vx=0;st.vy=0;}
+  const earned=awayEarnings(loc);
+  if(earned>5){
+    S.cash+=earned;cashPopT=0.14;
+    floater(360,300,(isBeach()?'BEACH STALL':'RAMEN SHOP')+' EARNED +$'+earned,PAL.green,true);
+    trackEvent('away_earnings_claimed',{location:loc,amount:earned});
+  }
+  delete S.awaySince[loc];
+  floater(360,248,isBeach()?'BEACH STALL':'RAMEN SHOP',PAL.teal,true);
+  trackEvent('location_travel',{to:loc,away_earned:earned});
+  updateTravelBtn();save();
+  return true;
+}
+document.getElementById('travelBtn').onclick=()=>travelTo(isBeach()?'shop':'beach');
+function checkBeachUnlock(showModal){
+  if(S.beachUnlocked)return false;
+  // unlock is judged on the ramen shop: expansion + cleaner both built there
+  const shopBuilt=(S.location==='shop')?S.built
+    :((S.locState&&S.locState.shop&&S.locState.shop.built)||{});
+  if(!(shopBuilt.expand&&shopBuilt.cleaner))return false;
+  S.beachUnlocked=true;
+  trackEvent('location_unlocked',{location:'beach'});
+  updateTravelBtn();
+  if(showModal){
+    document.getElementById('modalTag').textContent='NEW LOCATION';
+    document.getElementById('modalTitle').textContent='Beach Stall unlocked!';
+    document.getElementById('modalText').textContent=
+      'Your ramen shop is complete and keeps earning while you are away. '+
+      'The Beach Stall sells ice drinks at higher prices. Travel any time with the BEACH STALL button.';
+    document.getElementById('modalTravelBtn').style.display='block';
+    document.getElementById('modal').style.display='flex';
+    confetti(360,300,40);beep(1040,.14,.05,'triangle');
+  }
+  save();return true;
+}
+document.getElementById('modalTravelBtn').onclick=()=>{
+  document.getElementById('modal').style.display='none';
+  document.getElementById('modalTravelBtn').style.display='none';
+  travelTo('beach');
+};
+
+// --- mute / SFX toggle, persisted ---
+function updateMuteBtn(){
+  document.getElementById('muteSlash').style.display=S.muted?'block':'none';
+}
+document.getElementById('muteBtn').onclick=()=>{
+  S.muted=!S.muted;updateMuteBtn();save();
+  if(!S.muted)beep(880,.08,.04,'triangle');
+  trackEvent('mute_toggled',{muted:S.muted});
+};
+updateMuteBtn();updateTravelBtn();checkBeachUnlock(false);
 
 // ---- offline earnings: welcome-back modal, mock rewarded-ad 2x (no real SDK) ----
 (function checkOffline(){
@@ -681,8 +994,10 @@ function specialServe(){
     trackEvent('offline_claim',{elapsed_sec:Math.round(elapsedSec),amount:earned,doubled:adCompleted});
     S.cash+=earned;modal.style.display='none';paused=false;
     floater(360,300,'+$'+earned,PAL.green,true);save();
+    maybeShowLogin();
   };
 })();
+maybeShowLogin();
 
 let __resetArm=0,__resetTimer=null;document.getElementById('resetBtn').onclick=(e)=>{const now=Date.now();
   if(now-__resetArm>3000){__resetArm=now;e.target.textContent='Tap again to reset';clearTimeout(__resetTimer);__resetTimer=setTimeout(()=>{e.target.textContent='Reset';},3000);return;}
@@ -690,6 +1005,11 @@ let __resetArm=0,__resetTimer=null;document.getElementById('resetBtn').onclick=(
     S=fresh();customers.length=0;riders.length=0;particles.length=0;floaters.length=0;projectiles.length=0;rings.length=0;
     ready=0;registerCash=0;combo=0;comboTimer=0;rushTimer=0;rushCooldown=85;vipCooldown=60+Math.random()*15;
     special=null;specialCooldown=75;paused=false;ensureQuests();
+    S.login={lastDay:todayKey(),streak:1};pendingLoginDay=0;
+    document.getElementById('loginModal').style.display='none';
+    document.getElementById('gemPanel').style.display='none';
+    document.getElementById('modalTravelBtn').style.display='none';
+    updateMuteBtn();updateTravelBtn();
     rvOffer=null;rvSuppressedPadId=null;rvRushPromptKey=null;
     document.getElementById('rvOffer').style.display='none';
     document.getElementById('rvRushBtn').style.display='none';
@@ -700,6 +1020,7 @@ let __resetArm=0,__resetTimer=null;document.getElementById('resetBtn').onclick=(
 // ---- audio & juice helpers ----
 let audio=null;
 function beep(f,d=.08,g=.04,type='sine'){
+  if(S.muted)return;
   try{
     audio=audio||new(window.AudioContext||window.webkitAudioContext)();
     if(audio.state==='suspended')audio.resume().catch(()=>{});
@@ -763,7 +1084,7 @@ function rvState(){
   return S.rv;
 }
 function anyPanelOpen(){
-  for(const id of ['questPanel','lbPanel','modal','welcomeModal']){
+  for(const id of ['questPanel','lbPanel','modal','welcomeModal','loginModal','gemPanel']){
     const el=document.getElementById(id);
     if(el&&el.style.display==='flex')return true;
   }
@@ -1334,13 +1655,13 @@ function update(dt){
     potTimer-=dt;
     if(potTimer<=0){
       const baseCook=built('pot2')?1.18:2.15;
-      potTimer=baseCook*(built('fastpot')?0.68:1);
+      potTimer=baseCook*(built('fastpot')?0.68:1)*(isBeach()?0.85:1);
       if(ready<10)ready++;
     }
   }
   spawnTimer-=dt;
   if(spawnTimer<=0){
-    const baseSpawn=Math.max(0.75,2.25-S.served*0.009-(built('decor')?0.25:0)-endLvl('marketing')*0.10);
+    const baseSpawn=Math.max(0.75,2.25-S.served*0.009-(built('decor')?0.25:0)-endLvl('marketing')*0.10-(isBeach()?0.15:0));
     spawnTimer=rushTimer>0?Math.max(0.55,baseSpawn*0.5):baseSpawn;
     spawnCustomer();
   }
@@ -1429,6 +1750,7 @@ function completePad(pad){
   if(!pad.endless)floater(pad.x,pad.y-88,pad.name.toUpperCase(),PAL.ink,true);
   floater(pad.x,pad.y-120,'LV '+lvl+'  +$'+bonus,PAL.terra,true);
   beep(660,.12,.05);setTimeout(()=>beep(990,.15,.05),105);
+  if(pad.id==='cleaner')checkBeachUnlock(true);
   if(pad.id==='expand'&&!S.paywallSeen){
     S.paywallSeen=true;
     setTimeout(()=>document.getElementById('modal').style.display='flex',900);
@@ -1440,6 +1762,7 @@ document.getElementById('continueBtn').onclick=()=>document.getElementById('moda
 function updateHUD(pad){
   const cashPill=document.getElementById('cashPill');
   document.getElementById('cashVal').textContent='$'+Math.floor(S.cash);
+  document.getElementById('gemVal').textContent=S.gems||0;
   cashPill.classList.toggle('pop',cashPopT>0);
 
   const lvl=levelNow();
@@ -1474,7 +1797,7 @@ function updateHUD(pad){
   const front=customers.some(c=>c.state==='queue');
   if(!built('door'))obj='Stand on pad to <b>open door</b>';
   else if(!built('counter'))obj='Build the <b>counter</b>';
-  else if(player.carry===0&&ready>0)obj='Pick bowls at the <b>pot</b>';
+  else if(player.carry===0&&ready>0)obj=isBeach()?'Pick drinks at the <b>blender</b>':'Pick bowls at the <b>pot</b>';
   else if(player.carry>0&&front)obj='Serve at the <b>counter</b>';
   else if(player.carry>0&&riders.some(r=>r.state==='wait'))obj='Serve rider at <b>window</b>';
   else if(registerCash>=20)obj='Collect cash at <b>register</b>';
@@ -1580,6 +1903,26 @@ function person(x,y,s,color,walk,face,cap,vip=false,tier=0,sx=1,sy=1){
 }
 // Oversized chunky ramen bowl with thick #3B2314 outline
 function bowl(x,y,s=1,glow=false){
+  if(isBeach()){ // ice drink cup with straw, same footprint as a bowl
+    const premB=endLvl('price')>0;
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+    if(glow||premB){ctx.fillStyle='rgba(242,182,50,0.34)';
+      ctx.beginPath();ctx.arc(0,0,32,0,6.29);ctx.fill();}
+    ctx.strokeStyle=PAL.terra;ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(8,-14);ctx.lineTo(18,-32);ctx.stroke();
+    ctx.fillStyle=PAL.cream;ctx.strokeStyle=PAL.ink;ctx.lineWidth=3.6;ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(-19,-16);ctx.lineTo(19,-16);ctx.lineTo(13,20);ctx.lineTo(-13,20);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=built('spicy')?PAL.terra:PAL.teal;
+    ctx.beginPath();ctx.moveTo(-16.5,-8);ctx.lineTo(16.5,-8);ctx.lineTo(12,16);ctx.lineTo(-12,16);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle=PAL.cream;ctx.strokeStyle=PAL.ink;ctx.lineWidth=2.2;
+    for(const [ix,iy] of [[-7,-12],[4,-13],[10,-6]]){
+      ctx.save();ctx.translate(ix,iy);ctx.rotate(0.5);ctx.fillRect(-4,-4,8,8);ctx.strokeRect(-4,-4,8,8);ctx.restore();}
+    if(premB){const sp=0.55+Math.sin(time*6+x)*0.45;
+      ctx.globalAlpha=sp;drawIcon('star',-16,-24,0.65);ctx.globalAlpha=1;}
+    ctx.restore();return;
+  }
   const prem=endLvl('price')>0;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   if(glow||prem){
@@ -1626,13 +1969,17 @@ function draw(){
   ctx.save();
   if(shakeMag>0.2)ctx.translate((Math.random()-0.5)*shakeMag,(Math.random()-0.5)*shakeMag);
   ctx.textAlign='center';
-  // Street + sidewalk (quiet darker background so shop pops)
-  ctx.fillStyle=PAL.street;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=PAL.sidewalk;ctx.fillRect(0,1120,W,160);
+  const beach=isBeach();
+  // Street + sidewalk (beach: sea + sand)
+  ctx.fillStyle=beach?PAL.tealDark:PAL.street;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=beach?PAL.teal:PAL.sidewalk;ctx.fillRect(0,1120,W,160);
+  if(beach){ctx.fillStyle=PAL.cream;ctx.fillRect(0,1120,W,10);
+    ctx.strokeStyle='rgba(255,243,224,0.55)';ctx.lineWidth=4;
+    for(let x=10;x<W;x+=86){ctx.beginPath();ctx.arc(x+22,1178+((x/86)%2)*34,24,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
   ctx.fillStyle=PAL.creamDim;
   for(let x=22;x<W;x+=88)ctx.fillRect(x,1208,44,6);
   // Quiet shop interior floor
-  ctx.fillStyle=PAL.cream;ctx.fillRect(64,218,592,902);
+  ctx.fillStyle=beach?PAL.creamDim:PAL.cream;ctx.fillRect(64,218,592,902);
   // Cycle 3+ woven diamond dining floor pattern
   if(cyc>=3){
     ctx.strokeStyle=PAL.tileLine;ctx.lineWidth=1.5;ctx.globalAlpha=0.45;
@@ -1646,7 +1993,7 @@ function draw(){
     ctx.fillRect(64,218,592,902);
   }
   // Kitchen floor tile (quiet low contrast)
-  ctx.fillStyle=PAL.tile;ctx.fillRect(64,218,592,200);
+  ctx.fillStyle=beach?'#BFE0DC':PAL.tile;ctx.fillRect(64,218,592,200);
   ctx.strokeStyle=PAL.tileLine;ctx.lineWidth=2;
   for(let x=64;x<=656;x+=42){ctx.beginPath();ctx.moveTo(x,218);ctx.lineTo(x,418);ctx.stroke();}
   for(let y=218;y<=418;y+=42){ctx.beginPath();ctx.moveTo(64,y);ctx.lineTo(656,y);ctx.stroke();}
@@ -1658,26 +2005,28 @@ function draw(){
   rr(298,488,124,600,14);ctx.fill();
   if(built('expand')){ctx.fillStyle='rgba(31,138,140,0.12)';rr(452,860,204,240,12);ctx.fill();}
   // Thick outlined walls with trim
-  const wallFill=cyc>=2?PAL.tealDark:PAL.woodDark;
-  const trimFill=cyc>=2?PAL.gold:PAL.wood;
+  const wallFill=(beach||cyc>=2)?PAL.tealDark:PAL.woodDark;
+  const trimFill=(beach||cyc>=2)?PAL.gold:PAL.wood;
   for(const w of WALLS){
     ctx.fillStyle=wallFill;ctx.fillRect(w.x,w.y,w.w,w.h);
     ctx.fillStyle=trimFill;ctx.fillRect(w.x,w.y,w.w,Math.min(7,w.h));
     ctx.strokeStyle=PAL.ink;ctx.lineWidth=3.5;ctx.strokeRect(w.x,w.y,w.w,w.h);
   }
   // Cycle 4+ corner plants
-  if(cyc>=4){drawPlant(94,1072);drawPlant(626,1072);}
+  if(cyc>=4||beach){drawPlant(94,1072);drawPlant(626,1072);}
   // Hanging shop sign "RAMEN RUSH"
   if(cyc>=4)strokeRR(218,176,284,48,12,PAL.gold,3.5);
-  strokeRR(226,182,268,38,10,PAL.terra,3.5);
+  strokeRR(226,182,268,38,10,beach?PAL.teal:PAL.terra,3.5);
   ctx.fillStyle=PAL.cream;ctx.font='900 22px '+FONT_CANVAS;
-  ctx.lineWidth=4;ctx.strokeStyle=PAL.ink;ctx.strokeText('RAMEN RUSH',360,209);ctx.fillText('RAMEN RUSH',360,209);
+  ctx.lineWidth=4;ctx.strokeStyle=PAL.ink;
+  const signTxt=beach?'BEACH STALL':'RAMEN RUSH';
+  ctx.strokeText(signTxt,360,209);ctx.fillText(signTxt,360,209);
   // Marketing push glowing banner on shop front
   if(mktLv>0){
     const bw=Math.min(270,150+mktLv*24);
     strokeRR(360-bw/2,1132,bw,26,8,mktLv>=3?PAL.gold:PAL.terra,3);
     ctx.fillStyle=mktLv>=3?PAL.ink:PAL.cream;ctx.font='900 11.5px '+FONT_CANVAS;
-    ctx.fillText('HOT RAMEN  LV '+mktLv,360,1149);
+    ctx.fillText((beach?'ICE DRINKS':'HOT RAMEN')+'  LV '+mktLv,360,1149);
   }
   // Cycle 1+ hanging lanterns
   if(cyc>=1)for(const lx of [120,175,545,600])drawLantern(lx,214);
@@ -1710,7 +2059,7 @@ function draw(){
     ctx.fillStyle=PAL.shadow;ctx.beginPath();ctx.ellipse(516,340,50,10,0,0,6.29);ctx.fill();
     strokeRR(470,262,92,76,12,PAL.teal,3.5);
     strokeRR(482,274,68,36,7,PAL.cream,3);
-    ctx.fillStyle=PAL.ink;ctx.font='900 12px '+FONT_CANVAS;ctx.fillText('DRINKS',516,327);
+    ctx.fillStyle=PAL.ink;ctx.font='900 12px '+FONT_CANVAS;ctx.fillText(beach?'COCONUT':'DRINKS',516,327);
   }else ghostSite(516,300,'DRINKS');
   // Ready shelf + bowls
   const hot=comboMult()>=1.5;
@@ -1726,7 +2075,9 @@ function draw(){
     strokeRR(196,426,328,48,10,PAL.woodDark,3.5);
     strokeRR(196,426,328,18,8,PAL.wood,3.5);
     ctx.fillStyle=PAL.cream;ctx.font='900 16px '+FONT_CANVAS;
-    ctx.lineWidth=3.5;ctx.strokeStyle=PAL.ink;ctx.strokeText('RAMEN  $'+bowlPrice(),310,462);ctx.fillText('RAMEN  $'+bowlPrice(),310,462);
+    ctx.lineWidth=3.5;ctx.strokeStyle=PAL.ink;
+    const counterTxt=(beach?'ICE DRINKS  $':'RAMEN  $')+bowlPrice();
+    ctx.strokeText(counterTxt,310,462);ctx.fillText(counterTxt,310,462);
     // Register
     strokeRR(462,412,60,42,8,PAL.woodDark,3.5);
     strokeRR(470,419,44,15,4,PAL.green,2.5);
@@ -1759,6 +2110,18 @@ function draw(){
     for(const s of t.seats){
       ctx.fillStyle=PAL.shadow;ctx.beginPath();ctx.ellipse(t.x+s.dx,t.y+s.dy+24,22,7,0,0,6.29);ctx.fill();
       strokeRR(t.x+s.dx-24,t.y+s.dy-24,48,48,10,s.state==='dirty'?PAL.woodDark:PAL.wood,3.2);
+    }
+    if(beach){ // striped umbrella over each beach table
+      ctx.strokeStyle=PAL.ink;ctx.lineWidth=4;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(t.x,t.y-6);ctx.lineTo(t.x,t.y-64);ctx.stroke();
+      const umb=(t.id==='table1'||t.id==='table4')?PAL.terra:PAL.teal;
+      ctx.fillStyle=umb;ctx.strokeStyle=PAL.ink;ctx.lineWidth=3.5;ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(t.x-62,t.y-58);
+      ctx.quadraticCurveTo(t.x,t.y-104,t.x+62,t.y-58);
+      ctx.quadraticCurveTo(t.x+31,t.y-70,t.x,t.y-58);
+      ctx.quadraticCurveTo(t.x-31,t.y-70,t.x-62,t.y-58);
+      ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=PAL.cream;ctx.beginPath();ctx.arc(t.x,t.y-86,6,0,6.29);ctx.fill();ctx.stroke();
     }
     ctx.fillStyle=PAL.shadow;ctx.beginPath();ctx.ellipse(t.x,t.y+35,60,12,0,0,6.29);ctx.fill();
     ctx.fillStyle=PAL.woodDark;ctx.strokeStyle=PAL.ink;ctx.lineWidth=3.5;
@@ -2002,6 +2365,7 @@ function drawPot(x,y,on,turbo=false){
   }
 }
 function ghostSite(x,y,label){
+  if(isBeach())label={'POT 2':'BLENDER 2','DRINKS':'COCONUT','COUNTER':'JUICE BAR','TABLE':'BEACH TABLE'}[label]||label;
   ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle='rgba(59,35,20,0.38)';ctx.lineWidth=3;
   rr(x-52,y-34,104,68,12);ctx.stroke();ctx.restore();
   ctx.fillStyle='rgba(59,35,20,0.52)';ctx.font='900 11px '+FONT_CANVAS;ctx.fillText(label,x,y+4);
@@ -2015,7 +2379,11 @@ globalThis.__bot={get S(){return S},get player(){return player},get ready(){retu
   get customers(){return customers},get riders(){return riders},get registerCash(){return registerCash},
   get combo(){return combo},get rushTimer(){return rushTimer},nextPad,built,dirtySeats,
   get special(){return special},get xpLevel(){return xpLevel()},
-  get quests(){return S.quests},questClaimable,renderQuests};
+  get quests(){return S.quests},questClaimable,renderQuests,
+  get paused(){return paused},get gems(){return S.gems||0},
+  get location(){return S.location},get beachUnlocked(){return S.beachUnlocked},
+  get pendingLoginDay(){return pendingLoginDay},get muted(){return S.muted},
+  bowlPrice,tipBase,travelTo,claimLogin,spendGemsTips,spendGemsRush,addGems,save};
 </script>
 </body>
 </html>
