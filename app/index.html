@@ -488,8 +488,13 @@ let paused=false; // welcome-back modal pauses the sim
 // --- XP level, separate from shop builds ---
 const xpNeed=lv=>Math.round(40*Math.pow(lv,1.35)); // XP to go lv -> lv+1
 function xpLevel(){let lv=1,left=S.xp||0;while(left>=xpNeed(lv)){left-=xpNeed(lv);lv++;}return lv;}
-function xpProgress(){let lv=1,left=S.xp||0;while(left>=xpNeed(lv)){left-=xpNeed(lv);lv++;}
-  return{lv,into:left,need:xpNeed(lv)};}
+let __xpCache={xp:-1,val:null};
+function xpProgress(){
+  const xp=S.xp||0;
+  if(__xpCache.xp===xp&&__xpCache.val)return __xpCache.val;
+  let lv=1,left=xp;while(left>=xpNeed(lv)){left-=xpNeed(lv);lv++;}
+  __xpCache={xp,val:{lv,into:left,need:xpNeed(lv)}};
+  return __xpCache.val;}
 function gainXP(n){
   const before=xpLevel();S.xp=(S.xp||0)+n;const after=xpLevel();
   if(after>before){
@@ -532,8 +537,14 @@ const QUEST_POOL=[
   {id:'build3',  type:'build', name:'Build 3 upgrades', target:3, reward:160},
   {id:'serve150',type:'serve', name:'Serve 150 customers', target:150, reward:260},
 ];
-function todayKey(){const d=new Date();
-  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+let __dayCache='',__dayCacheAt=0;
+function todayKey(){
+  const now=Date.now();
+  if(__dayCache&&now-__dayCacheAt<60000)return __dayCache;
+  const d=new Date();
+  __dayCache=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  __dayCacheAt=now;return __dayCache;}
+const questReward=def=>Math.round(def.reward*(bowlPrice()/14));
 function ensureQuests(){
   const day=todayKey();
   if(S.quests&&S.quests.day===day&&Array.isArray(S.quests.list))return;
@@ -568,7 +579,7 @@ function renderQuests(){
     const def=QUEST_POOL.find(d=>d.id===q.id);if(!def)return '';
     const done=q.prog>=def.target,frac=Math.min(1,q.prog/def.target);
     return '<div class="qRow"><div class="qTop"><span class="qName">'+def.name+'</span>'+
-      '<span class="qReward">+$'+def.reward+' +20 XP</span></div>'+
+      '<span class="qReward">+$'+questReward(def)+' +20 XP</span></div>'+
       '<div class="qBar"><div class="qFill" style="width:'+(frac*100)+'%"></div></div>'+
       '<div class="qMeta"><span>'+Math.min(q.prog,def.target)+' / '+def.target+'</span>'+
       '<button class="qClaim" data-qi="'+i+'" '+((done&&!q.claimed)?'':'disabled')+'>'+
@@ -579,9 +590,9 @@ function renderQuests(){
       const q=S.quests.list[+btn.dataset.qi];
       const def=QUEST_POOL.find(d=>d.id===q.id);
       if(!def||q.claimed||q.prog<def.target)return;
-      q.claimed=true;S.cash+=def.reward;gainXP(20);
-      trackEvent('quest_claimed',{quest_id:def.id,reward:def.reward});
-      floater(360,300,'QUEST +$'+def.reward,PAL.gold,true);
+      q.claimed=true;const qr=questReward(def);S.cash+=qr;gainXP(20);
+      trackEvent('quest_claimed',{quest_id:def.id,reward:qr});
+      floater(360,300,'QUEST +$'+qr,PAL.gold,true);
       confetti(360,300,26);beep(1040,.12,.05,'triangle');
       save();renderQuests();
     };
@@ -598,6 +609,7 @@ function updateSpecial(dt){
   if(special){
     special.timeLeft-=dt;
     if(special.timeLeft<=0){
+      trackEvent('special_order_missed',{target:special.target,prog:special.prog,reward:special.reward});
       floater(360,300,'SPECIAL ORDER MISSED',PAL.terra,true);
       beep(220,.16,.05,'sawtooth');
       special=null;specialCooldown=100+Math.random()*40;
@@ -632,7 +644,10 @@ function specialServe(){
   if(!loadedFromSave||!built('helper')||!S.lastSavedAt)return;
   const elapsedSec=Math.min(7200,(Date.now()-S.lastSavedAt)/1000); // cap 2h
   if(elapsedSec<60)return;
-  let earned=Math.round(elapsedSec*0.05*(bowlPrice()/14)); // ~$180/hr base, cap 2h
+  const builtCount=Object.keys(S.built).length;
+  const staffCount=['helper','cashier','cleaner'].filter(id=>built(id)).length;
+  const shopMult=1+Math.min(1,(builtCount/PADS.length)*0.7+staffCount*0.1); // ~1.0 early -> 2.0 full shop
+  let earned=Math.round(elapsedSec*0.05*(bowlPrice()/14)*shopMult); // ~$180/hr base, ~2x late, cap 2h
   if(earned<=5)return;
   paused=true;
   const modal=document.getElementById('welcomeModal');
@@ -645,15 +660,15 @@ function specialServe(){
   amtEl.textContent='$'+earned;
   modal.style.display='flex';
   trackEvent('rv_prompt_shown',{placement:'offline_2x',amount:earned,elapsed_sec:Math.round(elapsedSec)});
-  let adUsed=false,adCompleted=false;
+  let adUsed=false,adCompleted=false,adTick=null;
   adBtn.onclick=()=>{
     if(adUsed)return;adUsed=true;
-    let left=3;adBtn.disabled=true;
+    let left=3;adBtn.disabled=true;claimBtn.disabled=true;
     adBtn.textContent='AD PLAYING... '+left+'s (MOCK)';
-    const tick=setInterval(()=>{
+    adTick=setInterval(()=>{
       left--;
       if(left>0){adBtn.textContent='AD PLAYING... '+left+'s (MOCK)';return;}
-      clearInterval(tick);earned*=2;adCompleted=true;
+      clearInterval(adTick);adTick=null;earned*=2;adCompleted=true;claimBtn.disabled=false;
       trackEvent('rv_completed',{placement:'offline_2x',amount:earned});
       amtEl.textContent='$'+earned;
       adBtn.textContent='2X APPLIED';
@@ -661,6 +676,7 @@ function specialServe(){
     },1000);
   };
   claimBtn.onclick=()=>{
+    if(adTick){clearInterval(adTick);adTick=null;}
     if(!adCompleted)trackEvent('rv_failed',{placement:'offline_2x',reason:'claimed_without_ad'});
     trackEvent('offline_claim',{elapsed_sec:Math.round(elapsedSec),amount:earned,doubled:adCompleted});
     S.cash+=earned;modal.style.display='none';paused=false;
@@ -668,9 +684,9 @@ function specialServe(){
   };
 })();
 
-let __resetArm=0;document.getElementById('resetBtn').onclick=(e)=>{const now=Date.now();
-  if(now-__resetArm>3000){__resetArm=now;e.target.textContent='Tap again to reset';setTimeout(()=>{e.target.textContent='Reset';},3000);return;}
-  __resetArm=0;e.target.textContent='Reset';{
+let __resetArm=0,__resetTimer=null;document.getElementById('resetBtn').onclick=(e)=>{const now=Date.now();
+  if(now-__resetArm>3000){__resetArm=now;e.target.textContent='Tap again to reset';clearTimeout(__resetTimer);__resetTimer=setTimeout(()=>{e.target.textContent='Reset';},3000);return;}
+  __resetArm=0;clearTimeout(__resetTimer);__resetTimer=null;e.target.textContent='Reset';{
     S=fresh();customers.length=0;riders.length=0;particles.length=0;floaters.length=0;projectiles.length=0;rings.length=0;
     ready=0;registerCash=0;combo=0;comboTimer=0;rushTimer=0;rushCooldown=85;vipCooldown=60+Math.random()*15;
     special=null;specialCooldown=75;paused=false;ensureQuests();
@@ -686,6 +702,7 @@ let audio=null;
 function beep(f,d=.08,g=.04,type='sine'){
   try{
     audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
     const o=audio.createOscillator(),v=audio.createGain();
     o.frequency.value=f;o.type=type;
     v.gain.setValueAtTime(g,audio.currentTime);
@@ -755,6 +772,7 @@ function anyPanelOpen(){
 function renderRvOffer(){
   const el=document.getElementById('rvOffer');
   if(!rvOffer){el.style.display='none';return;}
+  rvOffer._shownSec=Math.ceil(rvOffer.expiresIn);
   document.getElementById('rvOfferTitle').textContent=rvOffer.title;
   document.getElementById('rvOfferSub').textContent=
     rvOffer.placement==='combo_revive'
@@ -815,7 +833,7 @@ function updateRvOffers(dt,pad){
       if(was.placement==='combo_revive')resolveComboReviveCooldown();
     }else if(rvOffer.placement==='top_off'&&(!pad||pad.id!==rvOffer.padId)){
       hideRvOffer('condition_lost');
-    }else renderRvOffer();
+    }else if(Math.ceil(rvOffer.expiresIn)!==rvOffer._shownSec)renderRvOffer();
   }
   if(!rvOffer)checkTopOff(pad);
   // instant rush button: lowest priority, hidden while any offer/ad/panel shows
@@ -901,7 +919,7 @@ document.getElementById('rvWatch').onclick=()=>{
     });
   }else if(offer.placement==='combo_revive'){
     startMockAd('combo_revive',()=>{
-      combo=offer.comboLen+combo;comboTimer=COMBO_WINDOW;
+      combo=Math.max(combo,offer.comboLen);comboTimer=COMBO_WINDOW;
       if(combo>(S.bestCombo||0))S.bestCombo=combo;
       questEvent('combo',combo);
       floater(player.x,player.y-125,'COMBO REVIVED '+combo,PAL.gold,true);
@@ -1338,7 +1356,7 @@ function update(dt){
   tryClean(player,dt);
   if(built('cashier')&&registerCash>0){
     cashierT+=dt;
-    if(cashierT>2.0){
+    if(cashierT>2.0/staffSpeedMult('cashier')){
       cashierT=0;const amt=registerCash;registerCash=0;S.cash+=amt;cashPopT=0.14;staffAction('cashier');
       projectiles.push({x:492,y:400,tx:92,ty:42,t:0,kind:'cash',trail:[]});
       floater(492,470,'+$'+amt,endLvl('tips')>0?PAL.gold:PAL.green);
@@ -1436,9 +1454,10 @@ function updateHUD(pad){
   const sb=document.getElementById('specialBanner');
   if(special){
     sb.style.display='flex';
-    document.getElementById('specialTxt').textContent=
-      'SPECIAL '+special.prog+'/'+special.target+' · '+Math.ceil(special.timeLeft)+'s · +$'+special.reward;
-  }else sb.style.display='none';
+    const txt='SPECIAL '+special.prog+'/'+special.target+' · '+Math.ceil(special.timeLeft)+'s · +$'+special.reward;
+    if(txt!==updateHUD._specialTxt){updateHUD._specialTxt=txt;
+      document.getElementById('specialTxt').textContent=txt;}
+  }else{sb.style.display='none';updateHUD._specialTxt=null;}
 
   const cp=document.getElementById('comboPill');
   if(combo>=2){
